@@ -1,0 +1,35 @@
+{
+  "components": {
+    "main": {
+      "ovenMode": {
+        "supportedOvenModes": {
+          "value": [
+            "Bake",
+            "Broil",
+            "ConvectionBake",
+            "Others"
+          ]
+        },
+        "ovenMode": {
+          "value": "Others"
+        }
+      },
+      "ovenOperatingState": {
+        "machineState": {
+          "value": "ready"
+        }
+      },
+      "ovenSetpoint": {
+        "ovenSetpoint": {
+          "value": 0,
+          "unit": "F"
+        }
+      },
+      "ocf": {
+        "vid": {
+          "value": "DA-KS-RANGE-0101X"
+        }
+      }
+    }
+  }
+}

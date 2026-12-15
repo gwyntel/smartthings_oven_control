@@ -44,5 +44,15 @@ class OvenStatusCoordinator(DataUpdateCoordinator[dict]):
             status = await get_device_status(self.hass, self._device_id)
         except (SmartThingsApiError, SmartThingsAuthError) as err:
             raise UpdateFailed(str(err)) from err
-        self.profile = build_profile(status)
+        try:
+            profile = build_profile(status)
+        except Exception as err:  # noqa: BLE001 - never fail setup on an odd payload
+            _LOGGER.exception("Could not interpret the oven status: %s", status)
+            raise UpdateFailed(f"Could not interpret the oven status: {err}") from err
+        if not profile.modes:
+            _LOGGER.warning(
+                "The oven reports no remotely startable modes (reported but "
+                "unsupported: %s)", ", ".join(profile.unsupported_modes) or "none",
+            )
+        self.profile = profile
         return status

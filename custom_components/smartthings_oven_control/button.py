@@ -70,6 +70,10 @@ class OvenStartButton(SmartThingsOvenEntity, ButtonEntity):
         self.coordinator.async_set_updated_data(status)
 
         mode = profile.mode(mode_name)
+        if not profile.modes:
+            raise HomeAssistantError(
+                "The oven currently reports no modes that can be started remotely"
+            )
         if mode is None:
             separator_note = {
                 "on": " (the cavity separator is installed)",

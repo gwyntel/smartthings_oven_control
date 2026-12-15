@@ -96,51 +96,73 @@ class OvenProfile:
         return self.modes.get(name) if name else None
 
 
+# Status payloads come from many models and firmware versions, so every read
+# below tolerates missing, null or wrongly typed values: a malformed entry is
+# skipped or replaced by a safe fallback instead of raising.
+
+
+def _dig(data: Any, *keys: str) -> Any:
+    """Follow nested dict keys, returning None as soon as a level isn't a dict."""
+    for key in keys:
+        if not isinstance(data, dict):
+            return None
+        data = data.get(key)
+    return data
+
+
+def _as_dict(value: Any) -> dict:
+    return value if isinstance(value, dict) else {}
+
+
+def _as_list(value: Any) -> list:
+    return value if isinstance(value, list) else []
+
+
+def _number(value: Any) -> float | None:
+    """Return value as a float, or None if it isn't a finite number."""
+    if isinstance(value, bool) or not isinstance(value, (int, float)):
+        return None
+    value = float(value)
+    return value if value == value and value not in (float("inf"), float("-inf")) else None
+
+
 def _value(status: dict, component: str, capability: str, attribute: str) -> Any:
-    return (
-        status.get("components", {})
-        .get(component, {})
-        .get(capability, {})
-        .get(attribute, {})
-        .get("value")
-    )
+    return _dig(status, "components", component, capability, attribute, "value")
 
 
 def _unit(status: dict, component: str, capability: str, attribute: str) -> str | None:
-    return (
-        status.get("components", {})
-        .get(component, {})
-        .get(capability, {})
-        .get(attribute, {})
-        .get("unit")
-    )
+    return _dig(status, "components", component, capability, attribute, "unit")
 
 
 def _has_capability(status: dict, capability: str) -> bool:
-    main = status.get("components", {}).get("main", {})
-    disabled = _value(status, "main", "custom.disabledCapabilities", "disabledCapabilities") or []
+    main = _as_dict(_dig(status, "components", "main"))
+    disabled = _as_list(_value(status, "main", "custom.disabledCapabilities", "disabledCapabilities"))
     return capability in main and capability not in disabled
 
 
-def _hms_to_minutes(value: str | None, fallback: int) -> int:
-    """Convert "HH:MM:SS" to whole minutes."""
+def _hms_to_minutes(value: Any) -> int | None:
+    """Convert "HH:MM:SS" to whole minutes, or None if it can't be parsed."""
     if not isinstance(value, str):
-        return fallback
+        return None
     try:
         hours, minutes, seconds = (int(part) for part in value.split(":"))
     except ValueError:
-        return fallback
+        return None
+    if min(hours, minutes, seconds) < 0:
+        return None
     return hours * 60 + minutes + (1 if seconds >= 30 else 0)
 
 
 def extract_separator_state(status: dict) -> str | None:
     """Return "on"/"off" if the cavity separator is installed/removed, else None."""
-    return _value(status, "cavity-01", "custom.ovenCavityStatus", "ovenCavityStatus")
+    state = _value(status, "cavity-01", "custom.ovenCavityStatus", "ovenCavityStatus")
+    return state if state in ("on", "off") else None
 
 
 def extract_model(status: dict) -> str | None:
     """Return the SmartThings model identifier (e.g. DA-KS-OVEN-0107X), if reported."""
-    return _value(status, "main", "ocf", "vid")
+    model = _value(status, "main", "ocf", "vid")
+    return model if isinstance(model, str) and model else None
 
 
 def detect_command_style(status: dict) -> str:
@@ -163,25 +185,35 @@ def _device_temperature_unit(status: dict) -> str | None:
     return None
 
 
+def _supported_modes(status: dict, capability: str) -> list[str]:
+    modes = _as_list(_value(status, "main", capability, "supportedOvenModes"))
+    return list(dict.fromkeys(mode for mode in modes if isinstance(mode, str) and mode))
+
+
 def _spec_section(status: dict, separator_state: str | None) -> list[dict]:
     """Return the kitchenModeSpecification entries for the main cavity's layout.
 
     With a cavity separator installed the main component is the upper cavity;
     without one (or on ovens that have no separator at all) it is "single".
     """
-    spec = _value(status, "main", "samsungce.kitchenModeSpecification", "specification")
-    if not isinstance(spec, dict):
-        return []
+    spec = _as_dict(_value(status, "main", "samsungce.kitchenModeSpecification", "specification"))
     section = "upper" if separator_state == "on" else "single"
-    entries = spec.get(section) or spec.get("single") or []
-    return [entry for entry in entries if isinstance(entry, dict) and "mode" in entry]
+    entries = _as_list(spec.get(section)) or _as_list(spec.get("single"))
+    return [
+        entry for entry in entries
+        if isinstance(entry, dict) and isinstance(entry.get("mode"), str)
+    ]
+
+
+def _temperature_options(entry: dict) -> dict:
+    return _as_dict(_as_dict(entry.get("supportedOptions")).get("temperature"))
 
 
 def _pick_unit(status: dict, spec_entries: list[dict]) -> str:
     device_unit = _device_temperature_unit(status)
     offered: list[str] = []
     for entry in spec_entries:
-        for unit in entry.get("supportedOptions", {}).get("temperature", {}):
+        for unit in _temperature_options(entry):
             if unit in ("C", "F") and unit not in offered:
                 offered.append(unit)
     if device_unit and (not offered or device_unit in offered):
@@ -191,9 +223,38 @@ def _pick_unit(status: dict, spec_entries: list[dict]) -> str:
     return "C"
 
 
+def _parse_temperature(raw: Any) -> TemperatureSpec | None:
+    """Parse one unit's temperature option; None if it is unusable."""
+    raw = _as_dict(raw)
+    minimum, maximum = _number(raw.get("min")), _number(raw.get("max"))
+    if minimum is None or maximum is None or minimum > maximum:
+        return None
+    step = _number(raw.get("resolution"))
+    if step is None or step <= 0:
+        step = 1.0
+    default = _number(raw.get("default"))
+    if default is None:
+        default = minimum
+    return TemperatureSpec(minimum, maximum, min(max(default, minimum), maximum), step)
+
+
+def _parse_cook_time(raw: Any) -> tuple[int, int, int]:
+    """Parse the operationTime option, falling back to generic limits if invalid."""
+    raw = _as_dict(raw)
+    minimum = _hms_to_minutes(raw.get("min"))
+    maximum = _hms_to_minutes(raw.get("max"))
+    minimum = max(1, minimum if minimum is not None else GENERIC_COOK_TIME[0])
+    if maximum is None or maximum < minimum:
+        minimum, maximum = GENERIC_COOK_TIME[0], GENERIC_COOK_TIME[1]
+    default = _hms_to_minutes(raw.get("default"))
+    if default is None:
+        default = GENERIC_COOK_TIME[2]
+    return minimum, maximum, min(max(default, minimum), maximum)
+
+
 def _build_samsungce_profile(status: dict) -> OvenProfile:
     separator_state = extract_separator_state(status)
-    supported = _value(status, "main", "samsungce.ovenMode", "supportedOvenModes") or []
+    supported = _supported_modes(status, "samsungce.ovenMode")
     spec_entries = _spec_section(status, separator_state)
     spec_by_mode = {entry["mode"]: entry for entry in spec_entries}
     unit = _pick_unit(status, spec_entries)
@@ -211,36 +272,26 @@ def _build_samsungce_profile(status: dict) -> OvenProfile:
             gmin, gmax, gdef, gstep = GENERIC_TEMPERATURE_RANGES[unit]
             modes[name] = ModeSpec(
                 name=name,
-                temperature=TemperatureSpec(gmin, gmax, gdef, gstep),
+                temperature=TemperatureSpec(float(gmin), float(gmax), float(gdef), float(gstep)),
                 cook_time_min=GENERIC_COOK_TIME[0],
                 cook_time_max=GENERIC_COOK_TIME[1],
                 cook_time_default=GENERIC_COOK_TIME[2],
             )
             continue
 
-        options = entry.get("supportedOptions", {}) or {}
-        temperature = (options.get("temperature") or {}).get(unit)
         # Modes that can't be started (e.g. Autocook: "set" only) or that take
-        # no temperature (maintenance cycles such as Drain, Descale,
-        # SteamClean) are not offered - the Start button always sends a
-        # setpoint.
-        if "start" not in entry.get("supportedOperations", []) or not temperature:
+        # no usable temperature (maintenance cycles such as Drain, Descale,
+        # SteamClean, or a malformed range) are not offered - the Start button
+        # always sends a setpoint.
+        temperature = _parse_temperature(_temperature_options(entry).get(unit))
+        if "start" not in _as_list(entry.get("supportedOperations")) or temperature is None:
             unsupported.append(name)
             continue
 
-        op_time = options.get("operationTime") or {}
-        modes[name] = ModeSpec(
-            name=name,
-            temperature=TemperatureSpec(
-                minimum=float(temperature["min"]),
-                maximum=float(temperature["max"]),
-                default=float(temperature.get("default", temperature["min"])),
-                step=float(temperature.get("resolution", 1)),
-            ),
-            cook_time_min=max(1, _hms_to_minutes(op_time.get("min"), GENERIC_COOK_TIME[0])),
-            cook_time_max=_hms_to_minutes(op_time.get("max"), GENERIC_COOK_TIME[1]),
-            cook_time_default=_hms_to_minutes(op_time.get("default"), GENERIC_COOK_TIME[2]),
+        cook_min, cook_max, cook_default = _parse_cook_time(
+            _as_dict(entry.get("supportedOptions")).get("operationTime")
         )
+        modes[name] = ModeSpec(name, temperature, cook_min, cook_max, cook_default)
 
     default_mode = _value(status, "main", "samsungce.kitchenDeviceDefaults", "defaultOvenMode")
     if default_mode not in modes:
@@ -258,10 +309,11 @@ def _build_samsungce_profile(status: dict) -> OvenProfile:
 
 
 def _build_legacy_profile(status: dict) -> OvenProfile:
-    supported = _value(status, "main", "ovenMode", "supportedOvenModes") or []
+    supported = _supported_modes(status, "ovenMode")
+    # Only when the oven reports no modes at all is the full static table
+    # offered (the integration's original behaviour). If it does report modes,
+    # only the ones we know how to drive are offered - possibly none.
     names = [name for name in LEGACY_TEMPERATURE_RANGES_F if not supported or name in supported]
-    if not names:
-        names = list(LEGACY_TEMPERATURE_RANGES_F)
 
     min_time, max_time, default_time = LEGACY_COOK_TIME
     modes: dict[str, ModeSpec] = {}
@@ -274,7 +326,7 @@ def _build_legacy_profile(status: dict) -> OvenProfile:
             temperature = TemperatureSpec(float(low), float(high), float(default), 5.0)
         modes[name] = ModeSpec(name, temperature, min_time, max_time, default_time)
 
-    default_mode = LEGACY_DEFAULT_MODE if LEGACY_DEFAULT_MODE in modes else names[0]
+    default_mode = LEGACY_DEFAULT_MODE if LEGACY_DEFAULT_MODE in modes else next(iter(modes), "")
     return OvenProfile(
         command_style=COMMAND_STYLE_LEGACY,
         temperature_unit="F",
@@ -286,12 +338,15 @@ def _build_legacy_profile(status: dict) -> OvenProfile:
 
 
 def build_profile(status: dict | None) -> OvenProfile:
-    """Build the oven's current profile from a device status response."""
-    status = status or {}
+    """Build the oven's current profile from a device status response.
+
+    The profile may have no modes (e.g. a samsungce oven reporting nothing
+    startable); entities then offer nothing and Start raises a clear error,
+    rather than guessing modes or a command set the oven didn't report.
+    """
+    status = status if isinstance(status, dict) else {}
     if detect_command_style(status) == COMMAND_STYLE_SAMSUNGCE:
-        profile = _build_samsungce_profile(status)
-        if profile.modes:
-            return profile
+        return _build_samsungce_profile(status)
     return _build_legacy_profile(status)
 
 

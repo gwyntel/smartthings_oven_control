@@ -105,8 +105,6 @@ async def _async_request(
     raise SmartThingsAuthError("Unable to authenticate with SmartThings")
 
 
-
-
 def _check_command_results(commands: list[dict], result: dict) -> None:
     """Raise if any individual command in a batch did not succeed.
 
@@ -115,9 +113,19 @@ def _check_command_results(commands: list[dict], result: dict) -> None:
     failure (e.g. an invalid argument for one command) would otherwise be
     silently swallowed.
     """
-    results = result.get("results", [])
+    results = result.get("results") if isinstance(result, dict) else None
+    if not isinstance(results, list) or len(results) < len(commands):
+        _LOGGER.error(
+            "SmartThings returned %s results for %s commands: %s",
+            len(results) if isinstance(results, list) else "no",
+            len(commands), result,
+        )
+        raise SmartThingsApiError(
+            "SmartThings command response did not include a result "
+            "for every command"
+        )
     for command, command_result in zip(commands, results):
-        status = command_result.get("status")
+        status = command_result.get("status") if isinstance(command_result, dict) else None
         if status not in ("COMPLETED", "ACCEPTED"):
             _LOGGER.error(
                 "SmartThings command %s/%s failed with status %s: %s",

@@ -86,6 +86,9 @@ class OvenTemperatureNumber(SmartThingsOvenEntity, NumberEntity):
         mode = self._selected_mode
         if mode is None or mode.temperature is None:
             raise ServiceValidationError("The selected oven mode takes no temperature")
+        # Snap to the mode's step so the stored value is exactly what Start sends.
+        spec = mode.temperature
+        value = round(spec.minimum + round((value - spec.minimum) / spec.step) * spec.step, 6)
         if not mode.temperature.contains(value):
             raise ServiceValidationError(
                 f"{value} is outside {mode.temperature.minimum}-{mode.temperature.maximum}"
@@ -137,6 +140,8 @@ class OvenCookTimeNumber(SmartThingsOvenEntity, NumberEntity):
         mode = self._selected_mode
         if mode is None:
             raise ServiceValidationError("No oven mode is selected")
+        # Start sends whole minutes; store exactly that.
+        value = float(round(value))
         if not mode.cook_time_min <= value <= mode.cook_time_max:
             raise ServiceValidationError(
                 f"{value} min is outside {mode.cook_time_min}-{mode.cook_time_max} min "
