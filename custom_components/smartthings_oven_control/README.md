@@ -1,12 +1,12 @@
 # SmartThings Oven Control
 
-A Home Assistant custom integration for controlling Samsung SmartThings ovens (model DA-KS-RANGE-0101X) using REST API calls with tokens from HA's SmartThings integration.
+A Home Assistant custom integration for controlling Samsung SmartThings ovens using REST API calls with tokens from HA's SmartThings integration.
 
 ## Features
 
-- **Oven Mode Selection**: Choose from common oven modes (Bake, Broil, ConvectionBake, etc.)
-- **Temperature Control**: Set cooking temperature with mode-specific ranges (175-550°F depending on mode)
-- **Cook Time Setting**: Set cooking duration up to 9 hours 59 minutes (599 minutes)
+- **Oven Mode Selection**: Choose from the modes your oven currently supports, read live from the device
+- **Temperature Control**: Set cooking temperature within the selected mode's range, in the oven's own unit (°C or °F)
+- **Cook Time Setting**: Set cooking duration within the limits the oven reports for the selected mode
 - **Start Cooking Button**: Execute stored mode/temperature/time settings
 - **Time Sync Button**: Sync oven clock with Home Assistant's time
 - **Device Registry Integration**: Creates a dedicated oven device in HA
@@ -14,9 +14,9 @@ A Home Assistant custom integration for controlling Samsung SmartThings ovens (m
 
 ## Requirements
 
-- Home Assistant 2023.1.0 or later
+- Home Assistant 2025.3.0 or later
 - SmartThings integration configured in Home Assistant
-- Samsung SmartThings oven model DA-KS-RANGE-0101X (or compatible model)
+- A Samsung SmartThings oven (e.g. DA-KS-RANGE-0101X, DA-KS-OVEN-0107X)
 - Valid SmartThings access token (automatically retrieved from HA's config)
 
 ## Installation via HACS (Recommended)
@@ -45,31 +45,34 @@ A Home Assistant custom integration for controlling Samsung SmartThings ovens (m
 
 After setup, you'll have 5 entities available:
 
-- **Select Entity**: Oven mode selection
-- **Number Entity**: Temperature control (°F) - range varies by selected mode
-- **Number Entity**: Cook time control (minutes) - up to 599 minutes
+- **Select Entity**: Oven mode selection - options follow what the oven currently supports
+- **Number Entity**: Temperature control - range and step follow the selected mode; a value outside the new mode's range is reset to that mode's default
+- **Number Entity**: Cook time control (minutes) - limits follow the selected mode
 - **Button Entity**: Start cooking with stored settings
 - **Button Entity**: Sync oven time with HA
 
 The entities will be grouped under a single "Oven Control" device in Home Assistant.
 
-## Supported Oven Modes and Temperature Ranges
+## Supported Ovens, Modes and Temperature Ranges
 
-- **Bake**: 175-550°F
-- **Broil**: High/Low only (no temperature setting)
-- **ConvectionBake**: 175-550°F
-- **ConvectionRoast**: 175-550°F
-- **KeepWarm**: 95-550°F
-- **BreadProof**: 95-550°F
-- **AirFryer**: 350-500°F
-- **Dehydrate**: 100-225°F
-- **SelfClean**: No temperature setting
-- **SteamClean**: No temperature setting
+Modes, temperature limits, cook-time limits and the temperature unit are read from the oven itself (`GET /devices/{device_id}/status`), so the list matches your model and region:
+
+- **Newer Samsung ovens** (e.g. `DA-KS-OVEN-0107X`, European built-in ovens) publish `samsungce.kitchenModeSpecification`. Every mode it lists as startable with a temperature is offered, with that mode's own range, step and cook-time limits. Modes that can't be started remotely (e.g. Autocook) and maintenance cycles without a temperature (e.g. Steam Clean, Drain, Descale) are not offered.
+- **Ovens with a cavity separator** (Dual Cook): the mode list and ranges follow the separator. With it installed, the upper cavity's modes are offered; with it removed, the full single-cavity modes. If the selected mode disappears, the integration falls back to the oven's default mode.
+- **Older ovens without a mode specification** (e.g. the US `DA-KS-RANGE-0101X` range) use built-in defaults:
+  - **Bake**, **ConvectionBake**, **ConvectionRoast**: 175-550°F
+  - **KeepWarm**, **BreadProof**: 95-550°F
+  - **AirFryer**: 350-500°F
+  - **Dehydrate**: 100-225°F
+  - **Broil**, **SelfClean**, **SteamClean**: no temperature setting
+
+Newer ovens are started with a batch of `samsungce.ovenMode.setOvenMode`, `ovenSetpoint.setOvenSetpoint`, `samsungce.ovenOperatingState.setOperationTime` and `samsungce.ovenOperatingState.start` commands; older ones with a single `ovenOperatingState.start` command.
 
 ## API Integration
 
 This integration uses SmartThings REST API endpoints:
 - `POST /devices/{device_id}/commands` for oven control
+- `GET /devices/{device_id}/status` (polled every 5 minutes and before each start) for supported modes and limits
 - Automatically retrieves tokens from HA's SmartThings integration
 - No need to manually configure API credentials
 
@@ -79,9 +82,11 @@ The integration requires only your SmartThings device ID, which can be found in 
 
 ## Troubleshooting
 
-- **"Invalid handler specified" error**: Ensure you're using the correct version of Home Assistant (2023.1.0+)
+- **"Invalid handler specified" error**: Ensure you're using the correct version of Home Assistant (2025.3.0+)
 - **Device not found**: Verify the device ID is correct in the SmartThings app
 - **Temperature validation errors**: Temperature ranges are enforced based on the selected oven mode
+- **A mode is missing**: Only modes the oven reports as remotely startable right now are offered. On Dual Cook ovens the list changes when the cavity separator is inserted or removed (picked up within 5 minutes)
+- **Oven doesn't start**: Make sure remote control is enabled on the oven itself
 - **API errors**: Check that your SmartThings integration is properly configured and tokens are valid
 
 ## Development

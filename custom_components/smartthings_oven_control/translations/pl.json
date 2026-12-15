@@ -1,0 +1,77 @@
+{
+    "config": {
+        "step": {
+            "user": {
+                "data": {
+                    "device_id": "Identyfikator urządzenia SmartThings",
+                    "friendly_name": "Nazwa własna (opcjonalnie)"
+                },
+                "description": "Podaj identyfikator urządzenia piekarnika SmartThings oraz opcjonalną nazwę własną.",
+                "title": "SmartThings - sterowanie piekarnikiem"
+            }
+        },
+        "error": {
+            "cannot_connect": "Nie można połączyć się z urządzeniem",
+            "invalid_auth": "Nieprawidłowe uwierzytelnienie",
+            "unknown": "Nieoczekiwany błąd",
+            "device_not_found": "Nie znaleziono urządzenia o podanym identyfikatorze"
+        },
+        "abort": {
+            "already_configured": "Urządzenie zostało już skonfigurowane"
+        }
+    },
+    "entity": {
+        "select": {
+            "oven_mode": {
+                "name": "Tryb piekarnika",
+                "state": {
+                    "AirFry": "AirFry",
+                    "Convection": "Termoobieg",
+                    "TopConvection": "Górna grzałka + Termoobieg",
+                    "LargeGrill": "Duży grill",
+                    "TopHeatPluseConvection": "Górna grzałka + Termoobieg",
+                    "Conventional": "Tryb konwencjonalny",
+                    "SmallGrill": "Mały grill",
+                    "BottomHeatPluseConvection": "Dolna grzałka + Termoobieg",
+                    "PlateWarm": "Podgrzewanie talerzy",
+                    "KeepWarm": "Utrzymanie ciepła",
+                    "Bottom": "Dolna grzałka",
+                    "EcoConvection": "Termoobieg ekonomiczny",
+                    "ProRoasting": "Tryb Pro-Roasting",
+                    "FanGrill": "Grill z termoobiegiem",
+                    "Defrost": "Rozmrażanie",
+                    "AirSousvide": "Gotowanie Air Sous Vide",
+                    "SteamConvection": "Termoobieg parowy",
+                    "SteamTopConvection": "Termoobieg parowy górny",
+                    "SteamBottomConvection": "Termoobieg parowy dolny",
+                    "BottomConvection": "Dolna grzałka + Termoobieg",
+                    "Bake": "Pieczenie",
+                    "Broil": "Grill",
+                    "ConvectionBake": "Pieczenie z termoobiegiem",
+                    "ConvectionRoast": "Pieczenie mięs z termoobiegiem",
+                    "BreadProof": "Wyrastanie ciasta",
+                    "AirFryer": "AirFry",
+                    "Dehydrate": "Suszenie",
+                    "SelfClean": "Samoczyszczenie",
+                    "SteamClean": "Czyszczenie parowe"
+                }
+            }
+        },
+        "number": {
+            "oven_temperature": {
+                "name": "Temperatura piekarnika"
+            },
+            "oven_cook_time": {
+                "name": "Czas pieczenia"
+            }
+        },
+        "button": {
+            "oven_start": {
+                "name": "Rozpocznij pieczenie"
+            },
+            "oven_sync_time": {
+                "name": "Synchronizuj czas"
+            }
+        }
+    }
+}

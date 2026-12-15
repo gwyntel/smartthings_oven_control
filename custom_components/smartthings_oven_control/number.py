@@ -2,17 +2,20 @@
 from __future__ import annotations
 
 import logging
-from typing import Any
 
-from homeassistant.components.number import NumberEntity
+from homeassistant.components.number import NumberDeviceClass, NumberEntity, NumberMode
 from homeassistant.config_entries import ConfigEntry
+from homeassistant.const import UnitOfTemperature, UnitOfTime
 from homeassistant.core import HomeAssistant
+from homeassistant.exceptions import ServiceValidationError
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 
-from .const import DOMAIN, MIN_TEMP_F, MAX_TEMP_F, MIN_COOK_TIME, MAX_COOK_TIME
+from .const import DOMAIN
 from .oven_entity import SmartThingsOvenEntity
 
 _LOGGER = logging.getLogger(__name__)
+
+_UNITS = {"C": UnitOfTemperature.CELSIUS, "F": UnitOfTemperature.FAHRENHEIT}
 
 
 async def async_setup_entry(
@@ -21,125 +24,124 @@ async def async_setup_entry(
     async_add_entities: AddEntitiesCallback,
 ) -> None:
     """Set up the SmartThings Oven Control number entities."""
-    coordinator = hass.data[DOMAIN][entry.entry_id]
-    device_id = coordinator["device_id"]
-    friendly_name = coordinator["friendly_name"]
-    
-    async_add_entities([
-        OvenTemperatureNumber(
-            device_id=device_id,
-            friendly_name=friendly_name,
-            config_entry=entry,
-        ),
-        OvenCookTimeNumber(
-            device_id=device_id,
-            friendly_name=friendly_name,
-            config_entry=entry,
-        )
-    ])
+    entry_data = hass.data[DOMAIN][entry.entry_id]
+    kwargs = {
+        "device_id": entry_data["device_id"],
+        "friendly_name": entry_data["friendly_name"],
+        "config_entry": entry,
+        "status_coordinator": entry_data["status_coordinator"],
+    }
+    async_add_entities([OvenTemperatureNumber(**kwargs), OvenCookTimeNumber(**kwargs)])
 
 
 class OvenTemperatureNumber(SmartThingsOvenEntity, NumberEntity):
-    """Number entity for oven temperature."""
+    """Oven setpoint, limited to the selected mode's valid range.
 
-    def __init__(
-        self,
-        device_id: str,
-        friendly_name: str,
-        config_entry: ConfigEntry,
-    ) -> None:
+    The unit is the oven's own; Home Assistant converts it for display if the
+    user's unit system differs.
+    """
+
+    _attr_translation_key = "oven_temperature"
+    _attr_device_class = NumberDeviceClass.TEMPERATURE
+    _attr_mode = NumberMode.BOX
+
+    def __init__(self, device_id: str, **kwargs) -> None:
         """Initialize the oven temperature number."""
-        super().__init__(
-            device_id=device_id,
-            friendly_name=friendly_name,
-            config_entry=config_entry,
-        )
-        
+        super().__init__(device_id=device_id, **kwargs)
         self._attr_unique_id = f"{device_id}_oven_temperature"
-        self._attr_name = "Oven Temperature"
-        self._attr_native_min_value = MIN_TEMP_F
-        self._attr_native_max_value = MAX_TEMP_F
-        self._attr_native_step = 5.0
-        self._attr_native_unit_of_measurement = "°F"
-        self._attr_native_value = 350.0  # Default temperature
 
     @property
-    def device_class(self) -> str | None:
-        """Return the device class."""
-        return "temperature"
+    def available(self) -> bool:
+        """Unavailable when the selected mode takes no temperature."""
+        mode = self._selected_mode
+        return super().available and mode is not None and mode.temperature is not None
+
+    @property
+    def native_unit_of_measurement(self) -> str:
+        """Return the oven's temperature unit."""
+        return _UNITS[self._profile.temperature_unit]
+
+    @property
+    def native_min_value(self) -> float:
+        mode = self._selected_mode
+        return mode.temperature.minimum if mode and mode.temperature else 0.0
+
+    @property
+    def native_max_value(self) -> float:
+        mode = self._selected_mode
+        return mode.temperature.maximum if mode and mode.temperature else 0.0
+
+    @property
+    def native_step(self) -> float:
+        mode = self._selected_mode
+        return mode.temperature.step if mode and mode.temperature else 1.0
+
+    @property
+    def native_value(self) -> float | None:
+        """Return the stored setpoint."""
+        return self._entry_data.get("oven_temperature")
 
     async def async_set_native_value(self, value: float) -> None:
-        """Update the current value."""
-        # Get current mode to determine appropriate temperature range
-        coordinator = self.hass.data[DOMAIN][self._config_entry.entry_id]
-        current_mode = coordinator.get("oven_mode", "Bake")
-        
-        # Get temperature range for current mode
-        from .const import TEMPERATURE_RANGES
-        if current_mode in TEMPERATURE_RANGES:
-            min_temp, max_temp = TEMPERATURE_RANGES[current_mode]
-            
-            # Handle special cases like Broil which has no temperature setting
-            if min_temp == 0 and max_temp == 0:
-                _LOGGER.warning("Temperature cannot be set for mode: %s", current_mode)
-                return
-        else:
-            # Default range
-            min_temp, max_temp = MIN_TEMP_F, MAX_TEMP_F
-        
-        if min_temp <= value <= max_temp:
-            self._attr_native_value = value
-            self.async_write_ha_state()
-            
-            # Store the value in coordinator data for button access
-            coordinator["oven_temperature"] = value
-            
-            _LOGGER.debug("Oven temperature set to: %s°F for mode %s", value, current_mode)
-        else:
-            _LOGGER.warning("Invalid oven temperature set: %s°F (range: %s-%s°F for mode %s)", 
-                          value, min_temp, max_temp, current_mode)
+        """Store a new setpoint for the next Start Cooking press."""
+        mode = self._selected_mode
+        if mode is None or mode.temperature is None:
+            raise ServiceValidationError("The selected oven mode takes no temperature")
+        if not mode.temperature.contains(value):
+            raise ServiceValidationError(
+                f"{value} is outside {mode.temperature.minimum}-{mode.temperature.maximum}"
+                f"°{self._profile.temperature_unit} for mode {mode.name}"
+            )
+        self._entry_data["oven_temperature"] = value
+        self.async_write_ha_state()
+        _LOGGER.debug(
+            "Oven temperature set to %s°%s for mode %s",
+            value, self._profile.temperature_unit, mode.name,
+        )
 
 
 class OvenCookTimeNumber(SmartThingsOvenEntity, NumberEntity):
-    """Number entity for cook time."""
+    """Cook time in minutes, limited to the selected mode's valid range."""
 
-    def __init__(
-        self,
-        device_id: str,
-        friendly_name: str,
-        config_entry: ConfigEntry,
-    ) -> None:
+    _attr_translation_key = "oven_cook_time"
+    _attr_device_class = NumberDeviceClass.DURATION
+    _attr_native_unit_of_measurement = UnitOfTime.MINUTES
+    _attr_native_step = 1.0
+    _attr_mode = NumberMode.BOX
+
+    def __init__(self, device_id: str, **kwargs) -> None:
         """Initialize the oven cook time number."""
-        super().__init__(
-            device_id=device_id,
-            friendly_name=friendly_name,
-            config_entry=config_entry,
-        )
-        
+        super().__init__(device_id=device_id, **kwargs)
         self._attr_unique_id = f"{device_id}_oven_cook_time"
-        self._attr_name = "Cook Time"
-        self._attr_native_min_value = MIN_COOK_TIME
-        self._attr_native_max_value = MAX_COOK_TIME
-        self._attr_native_step = 1.0
-        self._attr_native_unit_of_measurement = "min"
-        self._attr_native_value = 30.0  # Default cook time in minutes
 
     @property
-    def device_class(self) -> str | None:
-        """Return the device class."""
-        return "duration"
+    def available(self) -> bool:
+        return super().available and self._selected_mode is not None
+
+    @property
+    def native_min_value(self) -> float:
+        mode = self._selected_mode
+        return float(mode.cook_time_min) if mode else 1.0
+
+    @property
+    def native_max_value(self) -> float:
+        mode = self._selected_mode
+        return float(mode.cook_time_max) if mode else 1.0
+
+    @property
+    def native_value(self) -> float | None:
+        """Return the stored cook time."""
+        return self._entry_data.get("oven_cook_time")
 
     async def async_set_native_value(self, value: float) -> None:
-        """Update the current value."""
-        if MIN_COOK_TIME <= value <= MAX_COOK_TIME:
-            self._attr_native_value = value
-            self.async_write_ha_state()
-            
-            # Store the value in coordinator data for button access
-            coordinator = self.hass.data[DOMAIN][self._config_entry.entry_id]
-            coordinator["oven_cook_time"] = value
-            
-            _LOGGER.debug("Cook time set to: %s minutes", value)
-        else:
-            _LOGGER.warning("Invalid cook time set: %s minutes (range: %s-%s minutes)", 
-                          value, MIN_COOK_TIME, MAX_COOK_TIME)
+        """Store a new cook time for the next Start Cooking press."""
+        mode = self._selected_mode
+        if mode is None:
+            raise ServiceValidationError("No oven mode is selected")
+        if not mode.cook_time_min <= value <= mode.cook_time_max:
+            raise ServiceValidationError(
+                f"{value} min is outside {mode.cook_time_min}-{mode.cook_time_max} min "
+                f"for mode {mode.name}"
+            )
+        self._entry_data["oven_cook_time"] = value
+        self.async_write_ha_state()
+        _LOGGER.debug("Cook time set to %s minutes", value)
