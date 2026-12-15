@@ -1,0 +1,799 @@
+{
+  "components": {
+    "main": {
+      "custom.disabledCapabilities": {
+        "disabledCapabilities": {
+          "value": []
+        }
+      },
+      "ovenMode": {
+        "supportedOvenModes": {
+          "value": [
+            "Others",
+            "Bake",
+            "ConvectionRoast",
+            "Broil",
+            "ConvectionBake",
+            "warming",
+            "BottomHeat",
+            "ConvectionBroil",
+            "SteamBake",
+            "SteamRoast",
+            "SteamBottomHeatplusConvection"
+          ]
+        },
+        "ovenMode": {
+          "value": "Others"
+        }
+      },
+      "ovenOperatingState": {
+        "completionTime": {
+          "value": "2026-07-11T16:01:59.310Z"
+        },
+        "machineState": {
+          "value": "ready"
+        },
+        "progress": {
+          "value": 0,
+          "unit": "%"
+        },
+        "supportedMachineStates": {
+          "value": null
+        },
+        "ovenJobState": {
+          "value": "ready"
+        },
+        "operationTime": {
+          "value": 0
+        }
+      },
+      "ovenSetpoint": {
+        "ovenSetpointRange": {
+          "value": null
+        },
+        "ovenSetpoint": {
+          "value": 0
+        }
+      },
+      "samsungce.ovenMode": {
+        "supportedOvenModes": {
+          "value": [
+            "Autocook",
+            "Convection",
+            "TopHeatPluseConvection",
+            "Conventional",
+            "LargeGrill",
+            "SmallGrill",
+            "BottomHeatPluseConvection",
+            "PlateWarm",
+            "KeepWarm",
+            "Bottom",
+            "EcoConvection",
+            "ProRoasting",
+            "FanGrill",
+            "Defrost",
+            "SteamClean",
+            "AirSousvide",
+            "SteamConvection",
+            "SteamTopConvection",
+            "SteamBottomConvection",
+            "Drain",
+            "Descale"
+          ]
+        },
+        "ovenMode": {
+          "value": "NoOperation"
+        }
+      },
+      "samsungce.ovenOperatingState": {
+        "completionTime": {
+          "value": "2026-07-11T16:01:59.310Z"
+        },
+        "operatingState": {
+          "value": "ready"
+        },
+        "progress": {
+          "value": 0
+        },
+        "ovenJobState": {
+          "value": "ready"
+        },
+        "operationTime": {
+          "value": "00:00:00"
+        }
+      },
+      "samsungce.kitchenDeviceDefaults": {
+        "defaultOperationTime": {
+          "value": null
+        },
+        "defaultOvenMode": {
+          "value": "Convection"
+        },
+        "defaultOvenSetpoint": {
+          "value": null
+        }
+      },
+      "samsungce.kitchenModeSpecification": {
+        "specification": {
+          "value": {
+            "single": [
+              {
+                "mode": "Autocook",
+                "supportedOperations": [
+                  "set"
+                ],
+                "supportedOptions": {}
+              },
+              {
+                "mode": "Convection",
+                "supportedOperations": [
+                  "start",
+                  "set"
+                ],
+                "supportedOptions": {
+                  "temperature": {
+                    "C": {
+                      "min": 30,
+                      "max": 250,
+                      "default": 160,
+                      "resolution": 5
+                    }
+                  },
+                  "operationTime": {
+                    "min": "00:01:00",
+                    "max": "23:59:00",
+                    "default": "01:00:00",
+                    "resolution": "00:01:00"
+                  }
+                }
+              },
+              {
+                "mode": "TopHeatPluseConvection",
+                "supportedOperations": [
+                  "start",
+                  "set"
+                ],
+                "supportedOptions": {
+                  "temperature": {
+                    "C": {
+                      "min": 40,
+                      "max": 250,
+                      "default": 180,
+                      "resolution": 5
+                    }
+                  },
+                  "operationTime": {
+                    "min": "00:01:00",
+                    "max": "23:59:00",
+                    "default": "01:00:00",
+                    "resolution": "00:01:00"
+                  }
+                }
+              },
+              {
+                "mode": "Conventional",
+                "supportedOperations": [
+                  "start",
+                  "set"
+                ],
+                "supportedOptions": {
+                  "temperature": {
+                    "C": {
+                      "min": 30,
+                      "max": 250,
+                      "default": 180,
+                      "resolution": 5
+                    }
+                  },
+                  "operationTime": {
+                    "min": "00:01:00",
+                    "max": "23:59:00",
+                    "default": "01:00:00",
+                    "resolution": "00:01:00"
+                  }
+                }
+              },
+              {
+                "mode": "LargeGrill",
+                "supportedOperations": [
+                  "start",
+                  "set"
+                ],
+                "supportedOptions": {
+                  "temperature": {
+                    "C": {
+                      "min": 100,
+                      "max": 270,
+                      "default": 220,
+                      "resolution": 5
+                    }
+                  },
+                  "operationTime": {
+                    "min": "00:01:00",
+                    "max": "23:59:00",
+                    "default": "01:00:00",
+                    "resolution": "00:01:00"
+                  }
+                }
+              },
+              {
+                "mode": "SmallGrill",
+                "supportedOperations": [
+                  "start",
+                  "set"
+                ],
+                "supportedOptions": {
+                  "temperature": {
+                    "C": {
+                      "min": 100,
+                      "max": 270,
+                      "default": 220,
+                      "resolution": 5
+                    }
+                  },
+                  "operationTime": {
+                    "min": "00:01:00",
+                    "max": "23:59:00",
+                    "default": "01:00:00",
+                    "resolution": "00:01:00"
+                  }
+                }
+              },
+              {
+                "mode": "BottomHeatPluseConvection",
+                "supportedOperations": [
+                  "start",
+                  "set"
+                ],
+                "supportedOptions": {
+                  "temperature": {
+                    "C": {
+                      "min": 40,
+                      "max": 250,
+                      "default": 200,
+                      "resolution": 5
+                    }
+                  },
+                  "operationTime": {
+                    "min": "00:01:00",
+                    "max": "23:59:00",
+                    "default": "01:00:00",
+                    "resolution": "00:01:00"
+                  }
+                }
+              },
+              {
+                "mode": "PlateWarm",
+                "supportedOperations": [
+                  "start",
+                  "set"
+                ],
+                "supportedOptions": {
+                  "temperature": {
+                    "C": {
+                      "min": 30,
+                      "max": 80,
+                      "default": 50,
+                      "resolution": 5
+                    }
+                  },
+                  "operationTime": {
+                    "min": "00:01:00",
+                    "max": "23:59:00",
+                    "default": "01:00:00",
+                    "resolution": "00:01:00"
+                  }
+                }
+              },
+              {
+                "mode": "KeepWarm",
+                "supportedOperations": [
+                  "start",
+                  "set"
+                ],
+                "supportedOptions": {
+                  "temperature": {
+                    "C": {
+                      "min": 40,
+                      "max": 100,
+                      "default": 60,
+                      "resolution": 5
+                    }
+                  },
+                  "operationTime": {
+                    "min": "00:01:00",
+                    "max": "23:59:00",
+                    "default": "01:00:00",
+                    "resolution": "00:01:00"
+                  }
+                }
+              },
+              {
+                "mode": "Bottom",
+                "supportedOperations": [
+                  "start",
+                  "set"
+                ],
+                "supportedOptions": {
+                  "temperature": {
+                    "C": {
+                      "min": 100,
+                      "max": 230,
+                      "default": 150,
+                      "resolution": 5
+                    }
+                  },
+                  "operationTime": {
+                    "min": "00:01:00",
+                    "max": "23:59:00",
+                    "default": "01:00:00",
+                    "resolution": "00:01:00"
+                  }
+                }
+              },
+              {
+                "mode": "EcoConvection",
+                "supportedOperations": [
+                  "start",
+                  "set"
+                ],
+                "supportedOptions": {
+                  "temperature": {
+                    "C": {
+                      "min": 30,
+                      "max": 250,
+                      "default": 160,
+                      "resolution": 5
+                    }
+                  },
+                  "operationTime": {
+                    "min": "00:01:00",
+                    "max": "23:59:00",
+                    "default": "01:00:00",
+                    "resolution": "00:01:00"
+                  }
+                }
+              },
+              {
+                "mode": "ProRoasting",
+                "supportedOperations": [
+                  "start",
+                  "set"
+                ],
+                "supportedOptions": {
+                  "temperature": {
+                    "C": {
+                      "min": 80,
+                      "max": 200,
+                      "default": 160,
+                      "resolution": 5
+                    }
+                  },
+                  "operationTime": {
+                    "min": "00:01:00",
+                    "max": "23:59:00",
+                    "default": "01:00:00",
+                    "resolution": "00:01:00"
+                  }
+                }
+              },
+              {
+                "mode": "FanGrill",
+                "supportedOperations": [
+                  "start",
+                  "set"
+                ],
+                "supportedOptions": {
+                  "temperature": {
+                    "C": {
+                      "min": 100,
+                      "max": 250,
+                      "default": 180,
+                      "resolution": 5
+                    }
+                  },
+                  "operationTime": {
+                    "min": "00:01:00",
+                    "max": "23:59:00",
+                    "default": "01:00:00",
+                    "resolution": "00:01:00"
+                  }
+                }
+              },
+              {
+                "mode": "Defrost",
+                "supportedOperations": [
+                  "start",
+                  "set"
+                ],
+                "supportedOptions": {
+                  "temperature": {
+                    "C": {
+                      "min": 30,
+                      "max": 60,
+                      "default": 30,
+                      "resolution": 5
+                    }
+                  },
+                  "operationTime": {
+                    "min": "00:01:00",
+                    "max": "23:59:00",
+                    "default": "01:00:00",
+                    "resolution": "00:01:00"
+                  }
+                }
+              },
+              {
+                "mode": "SteamClean",
+                "supportedOperations": [],
+                "supportedOptions": {}
+              },
+              {
+                "mode": "AirSousvide",
+                "supportedOperations": [
+                  "start",
+                  "set"
+                ],
+                "supportedOptions": {
+                  "temperature": {
+                    "C": {
+                      "min": 50,
+                      "max": 95,
+                      "default": 60,
+                      "resolution": 1
+                    }
+                  },
+                  "operationTime": {
+                    "min": "00:01:00",
+                    "max": "23:59:00",
+                    "default": "01:00:00",
+                    "resolution": "00:01:00"
+                  }
+                }
+              },
+              {
+                "mode": "SteamConvection",
+                "supportedOperations": [
+                  "start",
+                  "set"
+                ],
+                "supportedOptions": {
+                  "temperature": {
+                    "C": {
+                      "min": 120,
+                      "max": 250,
+                      "default": 160,
+                      "resolution": 5
+                    }
+                  },
+                  "operationTime": {
+                    "min": "00:01:00",
+                    "max": "23:59:00",
+                    "default": "01:00:00",
+                    "resolution": "00:01:00"
+                  }
+                }
+              },
+              {
+                "mode": "SteamTopConvection",
+                "supportedOperations": [
+                  "start",
+                  "set"
+                ],
+                "supportedOptions": {
+                  "temperature": {
+                    "C": {
+                      "min": 120,
+                      "max": 250,
+                      "default": 180,
+                      "resolution": 5
+                    }
+                  },
+                  "operationTime": {
+                    "min": "00:01:00",
+                    "max": "23:59:00",
+                    "default": "01:00:00",
+                    "resolution": "00:01:00"
+                  }
+                }
+              },
+              {
+                "mode": "SteamBottomConvection",
+                "supportedOperations": [
+                  "start",
+                  "set"
+                ],
+                "supportedOptions": {
+                  "temperature": {
+                    "C": {
+                      "min": 120,
+                      "max": 250,
+                      "default": 200,
+                      "resolution": 5
+                    }
+                  },
+                  "operationTime": {
+                    "min": "00:01:00",
+                    "max": "23:59:00",
+                    "default": "01:00:00",
+                    "resolution": "00:01:00"
+                  }
+                }
+              },
+              {
+                "mode": "Drain",
+                "supportedOperations": [
+                  "start",
+                  "set"
+                ],
+                "supportedOptions": {}
+              },
+              {
+                "mode": "Descale",
+                "supportedOperations": [
+                  "start",
+                  "set"
+                ],
+                "supportedOptions": {}
+              }
+            ],
+            "upper": [
+              {
+                "mode": "AirFry",
+                "supportedOperations": [
+                  "start",
+                  "set"
+                ],
+                "supportedOptions": {
+                  "temperature": {
+                    "C": {
+                      "min": 150,
+                      "max": 250,
+                      "default": 220,
+                      "resolution": 5
+                    }
+                  },
+                  "operationTime": {
+                    "min": "00:01:00",
+                    "max": "23:59:00",
+                    "default": "01:00:00",
+                    "resolution": "00:01:00"
+                  }
+                }
+              },
+              {
+                "mode": "Convection",
+                "supportedOperations": [
+                  "start",
+                  "set"
+                ],
+                "supportedOptions": {
+                  "temperature": {
+                    "C": {
+                      "min": 40,
+                      "max": 250,
+                      "default": 160,
+                      "resolution": 5
+                    }
+                  },
+                  "operationTime": {
+                    "min": "00:01:00",
+                    "max": "23:59:00",
+                    "default": "01:00:00",
+                    "resolution": "00:01:00"
+                  }
+                }
+              },
+              {
+                "mode": "TopConvection",
+                "supportedOperations": [
+                  "start",
+                  "set"
+                ],
+                "supportedOptions": {
+                  "temperature": {
+                    "C": {
+                      "min": 40,
+                      "max": 250,
+                      "default": 180,
+                      "resolution": 5
+                    }
+                  },
+                  "operationTime": {
+                    "min": "00:01:00",
+                    "max": "23:59:00",
+                    "default": "01:00:00",
+                    "resolution": "00:01:00"
+                  }
+                }
+              },
+              {
+                "mode": "LargeGrill",
+                "supportedOperations": [
+                  "start",
+                  "set"
+                ],
+                "supportedOptions": {
+                  "temperature": {
+                    "C": {
+                      "min": 40,
+                      "max": 250,
+                      "default": 220,
+                      "resolution": 5
+                    }
+                  },
+                  "operationTime": {
+                    "min": "00:01:00",
+                    "max": "23:59:00",
+                    "default": "01:00:00",
+                    "resolution": "00:01:00"
+                  }
+                }
+              },
+              {
+                "mode": "Autocook",
+                "supportedOperations": [
+                  "set"
+                ],
+                "supportedOptions": {}
+              }
+            ],
+            "lower": [
+              {
+                "mode": "Convection",
+                "supportedOperations": [
+                  "start",
+                  "set"
+                ],
+                "supportedOptions": {
+                  "temperature": {
+                    "C": {
+                      "min": 40,
+                      "max": 250,
+                      "default": 160,
+                      "resolution": 5
+                    }
+                  },
+                  "operationTime": {
+                    "min": "00:01:00",
+                    "max": "23:59:00",
+                    "default": "01:00:00",
+                    "resolution": "00:01:00"
+                  }
+                }
+              },
+              {
+                "mode": "BottomConvection",
+                "supportedOperations": [
+                  "start",
+                  "set"
+                ],
+                "supportedOptions": {
+                  "temperature": {
+                    "C": {
+                      "min": 40,
+                      "max": 250,
+                      "default": 200,
+                      "resolution": 5
+                    }
+                  },
+                  "operationTime": {
+                    "min": "00:01:00",
+                    "max": "23:59:00",
+                    "default": "01:00:00",
+                    "resolution": "00:01:00"
+                  }
+                }
+              },
+              {
+                "mode": "Bottom",
+                "supportedOperations": [
+                  "start",
+                  "set"
+                ],
+                "supportedOptions": {
+                  "temperature": {
+                    "C": {
+                      "min": 40,
+                      "max": 250,
+                      "default": 150,
+                      "resolution": 5
+                    }
+                  },
+                  "operationTime": {
+                    "min": "00:01:00",
+                    "max": "23:59:00",
+                    "default": "01:00:00",
+                    "resolution": "00:01:00"
+                  }
+                }
+              },
+              {
+                "mode": "Autocook",
+                "supportedOperations": [
+                  "set"
+                ],
+                "supportedOptions": {}
+              },
+              {
+                "mode": "SteamConvection",
+                "supportedOperations": [
+                  "start",
+                  "set"
+                ],
+                "supportedOptions": {
+                  "temperature": {
+                    "C": {
+                      "min": 120,
+                      "max": 250,
+                      "default": 160,
+                      "resolution": 5
+                    }
+                  },
+                  "operationTime": {
+                    "min": "00:01:00",
+                    "max": "23:59:00",
+                    "default": "01:00:00",
+                    "resolution": "00:01:00"
+                  }
+                }
+              },
+              {
+                "mode": "SteamBottomConvection",
+                "supportedOperations": [
+                  "start",
+                  "set"
+                ],
+                "supportedOptions": {
+                  "temperature": {
+                    "C": {
+                      "min": 120,
+                      "max": 250,
+                      "default": 200,
+                      "resolution": 5
+                    }
+                  },
+                  "operationTime": {
+                    "min": "00:01:00",
+                    "max": "23:59:00",
+                    "default": "01:00:00",
+                    "resolution": "00:01:00"
+                  }
+                }
+              },
+              {
+                "mode": "Drain",
+                "supportedOperations": [
+                  "start",
+                  "set"
+                ],
+                "supportedOptions": {}
+              }
+            ]
+          }
+        }
+      },
+      "temperatureMeasurement": {
+        "temperatureRange": {
+          "value": null
+        },
+        "temperature": {
+          "value": 0,
+          "unit": "C"
+        }
+      },
+      "ocf": {
+        "vid": {
+          "value": "DA-KS-OVEN-0107X"
+        }
+      }
+    },
+    "cavity-01": {
+      "custom.ovenCavityStatus": {
+        "ovenCavityStatus": {
+          "value": "off"
+        }
+      }
+    }
+  }
+}

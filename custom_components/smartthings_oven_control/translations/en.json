@@ -14,8 +14,7 @@
             "cannot_connect": "Cannot connect to device",
             "invalid_auth": "Invalid authentication",
             "unknown": "Unexpected error",
-            "device_not_found": "Device ID not found",
-            "not_oven_device": "Device is not a DA-KS-RANGE-0101X oven"
+            "device_not_found": "Device ID not found"
         },
         "abort": {
             "already_configured": "Device is already configured"
@@ -24,7 +23,38 @@
     "entity": {
         "select": {
             "oven_mode": {
-                "name": "Oven Mode"
+                "name": "Oven Mode",
+                "state": {
+                    "AirFry": "Air Fry",
+                    "Convection": "Convection",
+                    "TopConvection": "Top Convection",
+                    "LargeGrill": "Large Grill",
+                    "TopHeatPluseConvection": "Top Heat + Convection",
+                    "Conventional": "Conventional",
+                    "SmallGrill": "Small Grill",
+                    "BottomHeatPluseConvection": "Bottom Heat + Convection",
+                    "PlateWarm": "Plate Warm",
+                    "KeepWarm": "Keep Warm",
+                    "Bottom": "Bottom Heat",
+                    "EcoConvection": "Eco Convection",
+                    "ProRoasting": "Pro Roasting",
+                    "FanGrill": "Fan Grill",
+                    "Defrost": "Defrost",
+                    "AirSousvide": "Air Sous Vide",
+                    "SteamConvection": "Steam Convection",
+                    "SteamTopConvection": "Steam Top Convection",
+                    "SteamBottomConvection": "Steam Bottom Convection",
+                    "BottomConvection": "Bottom Convection",
+                    "Bake": "Bake",
+                    "Broil": "Broil",
+                    "ConvectionBake": "Convection Bake",
+                    "ConvectionRoast": "Convection Roast",
+                    "BreadProof": "Bread Proof",
+                    "AirFryer": "Air Fryer",
+                    "Dehydrate": "Dehydrate",
+                    "SelfClean": "Self Clean",
+                    "SteamClean": "Steam Clean"
+                }
             }
         },
         "number": {

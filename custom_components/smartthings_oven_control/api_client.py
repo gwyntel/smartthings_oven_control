@@ -105,30 +105,53 @@ async def _async_request(
     raise SmartThingsAuthError("Unable to authenticate with SmartThings")
 
 
-async def execute_oven_command(
+def _check_command_results(commands: list[dict], result: dict) -> None:
+    """Raise if any individual command in a batch did not succeed.
+
+    A 200 response only means the batch was accepted for processing; each
+    command still has its own status in result["results"], so a partial
+    failure (e.g. an invalid argument for one command) would otherwise be
+    silently swallowed.
+    """
+    results = result.get("results") if isinstance(result, dict) else None
+    if not isinstance(results, list) or len(results) < len(commands):
+        _LOGGER.error(
+            "SmartThings returned %s results for %s commands: %s",
+            len(results) if isinstance(results, list) else "no",
+            len(commands), result,
+        )
+        raise SmartThingsApiError(
+            "SmartThings command response did not include a result "
+            "for every command"
+        )
+    for command, command_result in zip(commands, results):
+        status = command_result.get("status") if isinstance(command_result, dict) else None
+        if status not in ("COMPLETED", "ACCEPTED"):
+            _LOGGER.error(
+                "SmartThings command %s/%s failed with status %s: %s",
+                command["capability"], command["command"], status, command_result,
+            )
+            raise SmartThingsApiError(
+                f"SmartThings command {command['capability']}/{command['command']} "
+                f"failed with status {status}"
+            )
+
+
+async def execute_device_commands(
     hass: HomeAssistant,
     device_id: str,
-    capability: str,
-    command: str,
-    arguments: list | None = None,
+    commands: list[dict],
 ) -> dict:
-    """Execute a SmartThings device command."""
-    payload: dict[str, Any] = {
-        "component": "main",
-        "capability": capability,
-        "command": command,
-    }
-    if arguments is not None:
-        payload["arguments"] = arguments
-
+    """Execute one or more SmartThings commands in a single batched request."""
     result = await _async_request(
         hass,
         "POST",
         f"{SMARTTHINGS_API_BASE}/devices/{device_id}/commands",
         headers={"Content-Type": "application/json; charset=utf-8"},
-        json_payload=[payload],
+        json_payload={"commands": commands},
     )
-    _LOGGER.debug("API command executed successfully: %s", result)
+    _check_command_results(commands, result)
+    _LOGGER.debug("API commands executed successfully: %s", result)
     return result
 
 
